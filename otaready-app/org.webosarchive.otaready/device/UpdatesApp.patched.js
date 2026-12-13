@@ -572,7 +572,9 @@ enyo.kind({
         this.log("OTAREADY install requested -> daemon via service");
         var MIN = 50;                   // OTAREADY_MIN_BATTERY, percent
         if (this.currentBatteryPercent !== undefined && this.currentBatteryPercent < MIN) {
-            this.setPayload({status: "InsufficientCharge", minBattery: MIN / 100,
+            // the stock screen formats this with Enyo 0.10's percent NumberFmt, which
+            // does not scale a fraction: 0.5 showed "0.5%". Pass the percent itself.
+            this.setPayload({status: "InsufficientCharge", minBattery: MIN,
                              version: this.payload.version});
             return;
         }
