@@ -22,7 +22,7 @@
  },
  "space": {
   "largest_file": 13401772,
-  "rootfs_growth": -42019599
+  "rootfs_growth": 0
  },
  "tier": "armed-flash",
  "to": {

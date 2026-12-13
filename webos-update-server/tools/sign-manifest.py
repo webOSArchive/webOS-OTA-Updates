@@ -56,6 +56,14 @@ def main():
     for k in ("from", "to", "payload", "preflight", "tier", "space"):
         if k not in mi:
             sys.exit("manifest-inputs.json has no %r (rebuild the payload with the current make-payload.py)" % k)
+    # OTA Ready 3.0.0 (client 2, ota-manifest.js num()) refuses any space figure
+    # that is not a whole number from 0 to 2^31-1, and then offers nothing:
+    # 600121-600207 went out with a negative growth and no device saw it.
+    for k in ("rootfs_growth", "largest_file"):
+        v = mi["space"].get(k)
+        if not isinstance(v, int) or isinstance(v, bool) or not 0 <= v <= 2147483647:
+            sys.exit("space.%s = %r: field clients refuse it (whole number, 0..2^31-1); "
+                     "rebuild the payload with the current make-payload.py" % (k, v))
     if not os.path.exists(KEY):
         sys.exit("no signing key at %s" % KEY)
 
