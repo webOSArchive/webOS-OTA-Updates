@@ -1,6 +1,6 @@
 {
   "id": "org.webosarchive.otaready",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "vendor": "webOS Archive",
   "type": "web",
   "main": "index.html",
