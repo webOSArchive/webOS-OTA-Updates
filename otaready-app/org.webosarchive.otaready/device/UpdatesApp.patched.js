@@ -571,7 +571,24 @@ enyo.kind({
     otareadyInstall: function() {
         this.log("OTAREADY install requested -> daemon via service");
         var MIN = 50;                   // OTAREADY_MIN_BATTERY, percent
-        if (this.currentBatteryPercent !== undefined && this.currentBatteryPercent < MIN) {
+        // No reading yet: ask powerd again and decide when it answers. An unknown
+        // level used to skip the check (seen 2026-12-13: a freshly opened System
+        // Updates armed an install at 27%). Still unknown after 8 s: refuse.
+        if (this.currentBatteryPercent === undefined) {
+            if (!this.otareadyBatteryWait) {
+                this.otareadyBatteryWait = true;
+                this.$.batteryStatus.call({});
+                this.otareadyBatteryTimer = setTimeout(enyo.bind(this, function() {
+                    if (!this.otareadyBatteryWait) { return; }
+                    this.otareadyBatteryWait = false;
+                    this.log("OTAREADY no battery reading -- install refused");
+                    this.setPayload({status: "InsufficientCharge", minBattery: MIN,
+                                     version: this.payload.version});
+                }), 8000);
+            }
+            return;
+        }
+        if (this.currentBatteryPercent < MIN) {
             // the stock screen formats this with Enyo 0.10's percent NumberFmt, which
             // does not scale a fraction: 0.5 showed "0.5%". Pass the percent itself.
             this.setPayload({status: "InsufficientCharge", minBattery: MIN,
@@ -736,11 +753,23 @@ enyo.kind({
     handleBatteryLevel: function(inSender, inResponse) {        
         this.log(JSON.stringify(inResponse));
         
-        if(!inResponse.percent_ui) {
+        if (typeof inResponse.percent_ui !== "number") {
+            // OTAREADY: the subscription's first answer is a bare returnValue. A
+            // batteryStatusQuery sent before the match was in place gets its
+            // answer as a signal nobody heard, so ask again now that it is.
+            if (inResponse.returnValue && this.currentBatteryPercent === undefined) {
+                this.$.batteryStatus.call({});
+            }
             return;
         }
         
-        this.currentBatteryPercent = inResponse.percent_ui;        
+        this.currentBatteryPercent = inResponse.percent_ui;
+        // OTAREADY: an Install Now tap was waiting for this reading
+        if (this.otareadyBatteryWait) {
+            this.otareadyBatteryWait = false;
+            clearTimeout(this.otareadyBatteryTimer);
+            this.otareadyInstall();
+        }
 //        this.$.percent.setContent(this.currentBatteryPercent + "%");
     }
 });
