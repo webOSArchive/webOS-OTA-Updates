@@ -1,0 +1,32 @@
+{
+ "format": 1,
+ "from": {
+  "buildmark": "600070",
+  "version": "webOS CE 3.1.0"
+ },
+ "name": "600070-600207",
+ "offer": {
+  "installMinutes": 10,
+  "title": "webOS Community Edition 3.3.0"
+ },
+ "payload": {
+  "file": "org.webosarchive.ce-ota-3.3.0_600207_all.ipk",
+  "md5": "7d552e44a969591b2db7bde77804d7c3",
+  "sha256": "102e4941b92d5338be96f73428e3651735080f58a2983ddf29cd0334263542b4",
+  "size": 69588738,
+  "url": "/api/ce-ota/payloads/ce-ota-600070-600207.ipk"
+ },
+ "preflight": {
+  "md5": "adb25d87c7a8070b90c84bcc0b3b6777",
+  "path": "/usr/lib/ipkg/info/org.webosarchive.ce-files.md5sums"
+ },
+ "space": {
+  "largest_file": 13401772,
+  "rootfs_growth": 51183377
+ },
+ "tier": "armed-flash",
+ "to": {
+  "buildmark": "600207",
+  "version": "webOS CE 3.3.0"
+ }
+}
